@@ -82,9 +82,10 @@ Fill in before GitHub submit.
 | Name | USN | Role |
 |------|-----|------|
 | RAHUL.S     | 1DS25AI083    | Backend development,data structures and algorithm scraping
+RAVISHANKAR PARA   26UGDS059   frontend development,presentation preparation
 
 
-|  RAVISHANKAR PARA    | 26UGDS059    | frontend development,presentation preparation 
+
 |
 |      |     | |
 
