@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Playlist — Circular Doubly Linked List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" stroke-dasharray="4 2" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </div>
+        <div>
+          <h1>CDLL Music Playlist</h1>
+          <p class="subtitle">1BAI303 Data Structures &amp; Applications · Circular Doubly Linked List</p>
+        </div>
+      </div>
+
+      <div class="topbar-stats">
+        <div class="stat-pill">
+          <span class="stat-label">size</span>
+          <span class="stat-value mono" id="stat-size">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">head</span>
+          <span class="stat-value mono" id="stat-head">NULL</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">current</span>
+          <span class="stat-value mono" id="stat-current">NULL</span>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-secondary" id="btn-load-demo" title="Load 4 demo songs (Menu 13)">
+            Load Demo
+          </button>
+          <button type="button" class="btn btn-danger-ghost" id="btn-clear" title="Clear playlist (Menu 14)">
+            Clear
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard">
+      <!-- Left Column: Now Playing + Add Song + Queue -->
+      <section class="left-col">
+        <!-- Now Playing Deck -->
+        <div class="card now-playing-card">
+          <div class="card-header">
+            <span class="badge badge-live" id="playback-badge">PAUSED</span>
+            <button type="button" class="repeat-pill" id="btn-repeat-all" aria-pressed="true" title="Toggle Repeat All (Menu 8)">
+              <span class="dot"></span>
+              Repeat All: <strong id="repeat-all-label">ON</strong>
+            </button>
+          </div>
+
+          <div class="now-playing-body">
+            <div class="vinyl-art" id="vinyl-art" aria-hidden="true">
+              <div class="vinyl-ring"></div>
+              <div class="vinyl-center"></div>
+            </div>
+            <div class="track-meta">
+              <div class="track-id mono" id="np-id">[--]</div>
+              <h2 class="track-title" id="np-title">Nothing is playing</h2>
+              <p class="track-artist" id="np-artist">Playlist empty — load demo or add a song</p>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress-wrap">
+            <span class="mono time-text" id="time-elapsed">0:00</span>
+            <input type="range" id="progress-slider" min="0" max="100" value="0" aria-label="Track progress" />
+            <span class="mono time-text" id="time-total">0:00</span>
+          </div>
+
+          <!-- Transport Controls -->
+          <div class="transport">
+            <button type="button" class="icon-btn" id="btn-prev" title="Play Previous (Menu 6 · O(1))" aria-label="Play Previous">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button type="button" class="play-btn" id="btn-play-pause" title="Play / Pause simulation" aria-label="Play or Pause">
+              <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="btn-next" title="Play Next (Menu 5 · O(1))" aria-label="Play Next">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-repeat-current" title="Repeat Current Song (Menu 7 · O(1))">
+              ↺ Repeat Current
+            </button>
+          </div>
+        </div>
+
+        <!-- Add Song Form -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Add Song to Ring</h3>
+            <span class="complexity-tag mono">O(1) insert</span>
+          </div>
+          <form id="add-song-form" class="add-form" novalidate>
+            <div class="form-row">
+              <label for="input-title">Title</label>
+              <input type="text" id="input-title" maxlength="63" placeholder="e.g. Starboy" required />
+            </div>
+            <div class="form-row two-col">
+              <div>
+                <label for="input-artist">Artist</label>
+                <input type="text" id="input-artist" maxlength="63" placeholder="e.g. The Weeknd" />
+              </div>
+              <div>
+                <label for="input-duration">Duration (sec)</label>
+                <input type="number" id="input-duration" min="1" max="3600" placeholder="230" required />
+              </div>
+            </div>
+            <p class="form-error hidden" id="form-error" role="alert"></p>
+            <div class="insert-actions">
+              <button type="button" class="btn btn-primary" data-insert="end" title="Menu 1: link_after(head->prev, node)">
+                + End
+              </button>
+              <button type="button" class="btn btn-secondary" data-insert="beginning" title="Menu 2: link_after(head->prev, node); head = node">
+                + Beginning
+              </button>
+              <button type="button" class="btn btn-secondary" data-insert="after-current" title="Menu 3: link_after(current, node)">
+                + After Current
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Playlist Queue & Search -->
+        <div class="card queue-card">
+          <div class="card-header">
+            <h3>Playlist Queue <span class="mono muted" id="queue-count">(0)</span></h3>
+            <div class="search-box">
+              <input type="text" id="search-input" placeholder="Search title (exact)..." aria-label="Search by title" />
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-search" title="Menu 10: O(n) ring search">Find</button>
+            </div>
+          </div>
+          <div class="search-status hidden" id="search-status"></div>
+          <ul class="song-list" id="song-list" aria-live="polite">
+            <!-- Populated by JS -->
+          </ul>
+        </div>
+      </section>
+
+      <!-- Right Column: Circular Doubly Linked List Visualizer + C-Pointer Trace -->
+      <section class="right-col">
+        <div class="card visualizer-card">
+          <div class="card-header">
+            <div>
+              <h3>Circular Doubly Linked List Visualizer</h3>
+              <p class="muted small-text">Live memory ring: <code>head-&gt;prev</code> is tail, <code>tail-&gt;next</code> is head</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch swatch-next"></span>next</span>
+              <span class="legend-item"><span class="swatch swatch-prev"></span>prev</span>
+              <span class="legend-item"><span class="swatch swatch-head"></span>HEAD</span>
+              <span class="legend-item"><span class="swatch swatch-curr"></span>CURRENT</span>
+            </div>
+          </div>
+
+          <div class="svg-stage" id="svg-stage">
+            <svg id="cdll-svg" viewBox="0 0 680 460" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Circular doubly linked list diagram">
+              <defs>
+                <marker id="arrow-next" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee" />
+                </marker>
+                <marker id="arrow-prev" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+                </marker>
+              </defs>
+              <g id="svg-edges"></g>
+              <g id="svg-nodes"></g>
+            </svg>
+            <div class="empty-ring-overlay" id="empty-ring-overlay">
+              <div class="mono empty-code">head = NULL; current = NULL; size = 0;</div>
+              <p>Add a song or click <strong>Load Demo</strong> to initialize the circular ring.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pointer & Complexity Trace Log -->
+        <div class="card trace-card">
+          <div class="card-header">
+            <h3>DSA Pointer &amp; Complexity Trace</h3>
+            <button type="button" class="btn btn-sm btn-outline" id="btn-clear-log">Clear Log</button>
+          </div>
+          <div class="trace-log mono" id="trace-log" aria-live="polite">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
