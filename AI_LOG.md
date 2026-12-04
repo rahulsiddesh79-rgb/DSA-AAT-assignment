@@ -1,6 +1,6 @@
 # AI usage log — 1BAI303 Capstone AAT
 
-Tool: Cursor (Grok 4.6),Claude(sonnet 5.5),Google Antigravity(gemini 4 hydrogen)
+Tools: Cursor (Grok 4.6),Claude(sonnet 5.5),Google Antigravity(gemini 4 hydrogen)
 
 ## Key prompts
 
