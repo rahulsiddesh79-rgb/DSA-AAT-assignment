@@ -102,6 +102,6 @@ Rule: no library list — the node and every operation are in `playlist.c`.
 | (fill) | | |
 | (fill) | | |
 
-GitHub: (paste repo URL after you push)
+
 
 Live demo: `gcc -std=c11 -Wall -Wextra -o playlist playlist.c` then `./playlist`
